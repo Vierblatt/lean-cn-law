@@ -178,12 +178,10 @@ def propertyCeilingValue (gt : Nat) : Nat :=
      externalFacts := ["船舶总吨（整数）"] },
    fun gt => if 300 ≤ gt then some (propertyCeilingValue gt) else none⟩
 
-@[legal_auxiliary "模型取值与分段表取值的恒等（达到 300 总吨下限时），供改写使用"]
 theorem injuryCeiling_expected {gt : Nat} (h : 300 ≤ gt) :
     injuryCeiling.expected gt = some (injuryCeilingValue gt) := by
   simp [injuryCeiling, h]
 
-@[legal_auxiliary "模型取值与分段表取值的恒等（达到 300 总吨下限时），供改写使用"]
 theorem propertyCeiling_expected {gt : Nat} (h : 300 ≤ gt) :
     propertyCeiling.expected gt = some (propertyCeilingValue gt) := by
   simp [propertyCeiling, h]
@@ -534,27 +532,22 @@ theorem salvor_property : propertyCeiling.expected 1500 = some 750000 := by
      externalFacts := ["可分配数额、各笔请求金额及其总额"] },
    fun pool x total => pool * x / total⟩
 
-@[legal_auxiliary "按比例受偿的整数除法取值，与模型取值恒等"]
 theorem proRataShare_expected (pool x total : Nat) :
     proRataShare.expected pool x total = pool * x / total := rfl
 
-@[legal_auxiliary "纯算术：无请求时按比例受偿为零"]
 theorem share_zero (total : Nat) : proRataShare.expected 0 0 total = 0 := by
   rw [proRataShare_expected]; simp
 
-@[legal_auxiliary "纯算术：请求总额恰等于可分配额时全额受偿"]
 theorem share_full (pool total : Nat) (h : 0 < total) :
     proRataShare.expected pool total total = pool := by
   rw [proRataShare_expected, Nat.mul_comm]
   exact Nat.mul_div_right pool h
 
-@[legal_auxiliary "纯算术：单笔请求所得不超过其请求金额"]
 theorem share_le_claim (pool x total : Nat) (hp : pool ≤ total) :
     proRataShare.expected pool x total ≤ x := by
   rw [proRataShare_expected]
   exact Nat.div_le_of_le_mul (Nat.mul_le_mul_right x hp)
 
-@[legal_auxiliary "纯算术：请求金额越大所得越多"]
 theorem share_mono (pool total : Nat) {x y : Nat} (h : x ≤ y) :
     proRataShare.expected pool x total ≤ proRataShare.expected pool y total := by
   rw [proRataShare_expected, proRataShare_expected]
@@ -607,7 +600,6 @@ theorem remainder_le (a b c : Nat) (h : a ≤ b + c) :
      externalFacts := ["船舶证书载明的载客定额（整数）"] },
    fun m => 175000 * m⟩
 
-@[legal_auxiliary "第 220 条模型取值的恒等，供改写使用"]
 theorem passengerCeiling_expected (m : Nat) :
     passengerCeiling.expected m = 175000 * m := rfl
 
@@ -833,7 +825,6 @@ def separatePay (claim counter ceiling : Nat) : Nat := min claim ceiling - count
      externalFacts := ["请求金额、反请求金额、责任限额"] },
    fun claim counter ceiling => offsetPay claim counter ceiling⟩
 
-@[legal_auxiliary "第 224 条模型取值的恒等，供改写使用"]
 theorem offsetCeiling_expected (claim counter ceiling : Nat) :
     offsetCeiling.expected claim counter ceiling = offsetPay claim counter ceiling := rfl
 
