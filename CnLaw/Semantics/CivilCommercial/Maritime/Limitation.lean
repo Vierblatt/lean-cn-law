@@ -12,7 +12,8 @@ import CnLaw.Kernel.LegalModel.Attributes
 
 1. 第 219 条第 1 项、第 2 项的吨位分段赔偿限额，及其单调性与段界衔接；
 2. 第 220 条旅客人身伤亡定额，与第 219 条首句的排除关系；
-3. 第 219 条第 3 项、第 4 项在受偿顺位上的两种读法，及其分歧条件；
+3. 第 219 条第 3 项、第 4 项在受偿顺位上的两种读法，及其分歧条件；其中读法乙是可能
+   违反第 4 项保护条件的待核反向读法，本模块只呈现数学分歧，不裁决何种读法有效；
 4. 第 224 条反请求抵销后责任限额的适用范围。
 
 建模约定（均非原文，属作者沙盒设定）：
@@ -23,7 +24,10 @@ import CnLaw.Kernel.LegalModel.Attributes
   故各段下界取上一段上界，区间首尾相接，既无缝隙也无重叠。
 * 不满 300 总吨的船舶、以及从事沿海作业的船舶，其限额由国务院交通运输主管部门制定并报
   国务院批准（第 219 条倒数第二款）。两项限额模型只接受 300 总吨及以上：输入低于 300 总吨
-  时 fail-closed 返回 `none`，不给出任何法定值，也不推定其等于邻近吨位段的数值。
+  时 fail-closed 返回 `none`，不给出任何法定值，也不推定其等于邻近吨位段的数值。两项模型的
+  输入域还以「已外核属于第 219 条一般表适用范围（非沿海作业、非第 220 条旅客运输等特别
+  情形）」为前提；函数只接收总吨整数，无法区分同吨位的沿海作业船舶，因此对沿海作业情形
+  既不输出法定值，也不声称能拒绝该输入。
 * 第 220 条的「船舶证书规定的载客定额」取整数定额；证书本身是外部事实，不在本模块认定。
 * 第 219 条第 3 项的按比例受偿按整数除法向下取整表示；尾差如何分配属于另需解决的问题，
   本模块不表态。
@@ -151,31 +155,31 @@ def propertyCeilingValue (gt : Nat) : Nat :=
 @[legal_model] def injuryCeiling : LegalModel (Nat → Option Nat) :=
   ⟨{ source := art219InjuryBase
      methods := [.literal, .systematic]
-     conclusion := "人身伤亡的赔偿限额按总吨分五段累加：基数 500000 计算单位，其后每总吨分别加 1000、800、600、400。"
-     scopeNote := "只判第 219 条第 1 项；仅适用于 300 总吨及以上，各段区间含本数；不满 300 总吨返回 none，不推定邻近吨段数值。"
+     conclusion := "在已外核属于第 219 条一般表适用范围（非沿海作业、非第 220 条旅客运输等特别情形）的前提下，人身伤亡的赔偿限额按总吨分五段累加：基数 500000 计算单位，其后每总吨分别加 1000、800、600、400。"
+     scopeNote := "只判第 219 条第 1 项一般表；仅适用于已外核非沿海作业、非第 220 条旅客运输等特别情形且 300 总吨及以上的船舶，各段区间含本数；不满 300 总吨返回 none，不推定邻近吨段数值；输入只含总吨，模型无法识别沿海作业船舶，不输出其法定值，也不声称拒绝该输入。"
      supporting :=
        [⟨art219InjuryHead, .relatedProvision, "第（一）项标题。"⟩,
         ⟨art219Band1, .relatedProvision, "501–2000 总吨段，每总吨 1000。"⟩,
         ⟨art219Band2, .relatedProvision, "2001–30000 总吨段，每总吨 800。"⟩,
         ⟨art219Band3, .relatedProvision, "30001–70000 总吨段，每总吨 600。"⟩,
         ⟨art219Band4, .relatedProvision, "70000 总吨以上段，每总吨 400。"⟩,
-        ⟨art219Delegated, .relatedProvision, "不满 300 总吨由主管部门另定，不在本模型。"⟩]
-     externalFacts := ["船舶总吨（整数）"] },
+        ⟨art219Delegated, .relatedProvision, "不满 300 总吨及沿海作业船舶由主管部门另定，不在本模型。"⟩]
+     externalFacts := ["船舶总吨（整数）", "已外核一般表适用性：非沿海作业、非第 220 条旅客运输等特别情形"] },
    fun gt => if 300 ≤ gt then some (injuryCeilingValue gt) else none⟩
 
 @[legal_model] def propertyCeiling : LegalModel (Nat → Option Nat) :=
   ⟨{ source := art219PropertyBase
      methods := [.literal, .systematic]
-     conclusion := "非人身伤亡的赔偿限额按总吨分五段累加：基数 250000 计算单位，其后每总吨分别加 500、400、300、200。"
-     scopeNote := "只判第 219 条第 2 项；仅适用于 300 总吨及以上，各段区间含本数；不满 300 总吨返回 none，不推定邻近吨段数值。"
+     conclusion := "在已外核属于第 219 条一般表适用范围（非沿海作业、非第 220 条旅客运输等特别情形）的前提下，非人身伤亡的赔偿限额按总吨分五段累加：基数 250000 计算单位，其后每总吨分别加 500、400、300、200。"
+     scopeNote := "只判第 219 条第 2 项一般表；仅适用于已外核非沿海作业、非第 220 条旅客运输等特别情形且 300 总吨及以上的船舶，各段区间含本数；不满 300 总吨返回 none，不推定邻近吨段数值；输入只含总吨，模型无法识别沿海作业船舶，不输出其法定值，也不声称拒绝该输入。"
      supporting :=
        [⟨art219PropertyHead, .relatedProvision, "第（二）项标题。"⟩,
         ⟨art219PropertyBand1, .relatedProvision, "501–2000 总吨段，每总吨 500。"⟩,
         ⟨art219PropertyBand2, .relatedProvision, "2001–30000 总吨段，每总吨 400。"⟩,
         ⟨art219PropertyBand3, .relatedProvision, "30001–70000 总吨段，每总吨 300。"⟩,
         ⟨art219PropertyBands, .relatedProvision, "末段给出 70000 总吨以上每总吨 200。"⟩,
-        ⟨art219Delegated, .relatedProvision, "不满 300 总吨由主管部门另定，不在本模型。"⟩]
-     externalFacts := ["船舶总吨（整数）"] },
+        ⟨art219Delegated, .relatedProvision, "不满 300 总吨及沿海作业船舶由主管部门另定，不在本模型。"⟩]
+     externalFacts := ["船舶总吨（整数）", "已外核一般表适用性：非沿海作业、非第 220 条旅客运输等特别情形"] },
    fun gt => if 300 ≤ gt then some (propertyCeilingValue gt) else none⟩
 
 theorem injuryCeiling_expected {gt : Nat} (h : 300 ≤ gt) :
@@ -658,12 +662,13 @@ def allocatePortWorksFirstFn (pool s w o : Nat) : Allocation :=
 
 /-- 读法乙：请求总额不超过财产限额时各请求足额受偿；超过限额时，港口工程请求先就财产限额
 优先受偿，余额再由人身伤亡差额与其他非人身伤亡请求按比例。此读法把第 4 项的「较第二项中
-的其他赔偿请求优先」读成「较第二项全部请求优先」。 -/
+的其他赔偿请求优先」读成「较第二项全部请求优先」，是可能违反第 4 项「在不影响第三项」
+保护条件的待核反向读法；本模型只呈现其数学结果，不裁决何种读法有效，也不据此断言立法缺陷。 -/
 @[legal_model] def allocatePortWorksFirst : LegalModel (Nat → Nat → Nat → Nat → Allocation) :=
   ⟨{ source := art219Fourth
      methods := [.literal]
-     conclusion := "第 4 项的港口工程请求较第二项中的其他赔偿请求一律优先，包括第 3 项并列的差额；请求总额不超过限额时各请求足额受偿。"
-     scopeNote := "读法乙；与读法甲仅在请求超过财产限额且港口工程请求足以影响余额时给出不同结果。"
+     conclusion := "待核反向读法：主张第 4 项港口工程请求较第二项中的其他赔偿请求一律优先，包括第 3 项并列的差额；请求总额不超过限额时各请求足额受偿。"
+     scopeNote := "读法乙；可能违反第 4 项「在不影响第三项」的保护条件：当港口工程请求占满财产限额时本读法使人身伤亡差额归零（见 portFirst_starves_injury）。与读法甲仅在请求超过财产限额且港口工程请求影响余额时结果不同；本模型不裁决读法效力。"
      externalFacts := ["财产限额、各笔请求金额"] },
    allocatePortWorksFirstFn⟩
 
@@ -774,6 +779,48 @@ theorem allocatePortWorksFirst_capped (pool s w o : Nat) :
     have ho : (pool - min w pool) - (pool - min w pool) * s / (s + o) ≤ o :=
       remainder_le (pool - min w pool) s o hrest_le
     exact ⟨hi, hp, ho⟩
+
+/-- 读法甲在不足额时的三分量公式：先按全部请求总额锁定差额的比例份额，余额再由港口工程请求优先。 -/
+theorem allocateInjuryFirst_insufficient (pool s w o : Nat) (h : pool < s + w + o) :
+    allocateInjuryFirst.expected pool s w o =
+      ⟨pool * s / (s + w + o),
+       min w (pool - pool * s / (s + w + o)),
+       (pool - pool * s / (s + w + o)) - min w (pool - pool * s / (s + w + o))⟩ := by
+  change allocateInjuryFirstFn pool s w o = _
+  unfold allocateInjuryFirstFn
+  split
+  · rename_i hle
+    omega
+  · rfl
+
+/-- 读法乙在不足额时的三分量公式：先由港口工程请求就财产限额优先受偿，余额再按差额与其他请求的比例分配。 -/
+theorem allocatePortWorksFirst_insufficient (pool s w o : Nat) (h : pool < s + w + o) :
+    allocatePortWorksFirst.expected pool s w o =
+      ⟨(pool - min w pool) * s / (s + o),
+       min w pool,
+       (pool - min w pool) - (pool - min w pool) * s / (s + o)⟩ := by
+  change allocatePortWorksFirstFn pool s w o = _
+  unfold allocatePortWorksFirstFn
+  split
+  · rename_i hle
+    omega
+  · rfl
+
+/-- 分配顺序复验：财产限额 250000、人身差额 100000、港口工程 100000、其余请求 300000 时，
+读法甲为 (50000, 100000, 100000)，读法乙为 (37500, 100000, 112500)；交换两输出均被拒绝。 -/
+theorem readings_order_witness :
+    allocateInjuryFirst.expected 250000 100000 100000 300000 = ⟨50000, 100000, 100000⟩ ∧
+    allocatePortWorksFirst.expected 250000 100000 100000 300000 = ⟨37500, 100000, 112500⟩ ∧
+    allocateInjuryFirst.expected 250000 100000 100000 300000 ≠ ⟨37500, 100000, 112500⟩ ∧
+    allocatePortWorksFirst.expected 250000 100000 100000 300000 ≠ ⟨50000, 100000, 100000⟩ := by
+  decide
+
+/-- 读法乙可能违反第 4 项保护条件的见证：财产限额 250000、人身差额 250000、港口工程 250000、
+其余请求 0 时，读法甲给差额 125000，读法乙使差额归零。 -/
+theorem readings_protective_conflict :
+    (allocateInjuryFirst.expected 250000 250000 250000 0).injuryShare = 125000 ∧
+    (allocatePortWorksFirst.expected 250000 250000 250000 0).injuryShare = 0 := by
+  decide
 
 /-- 分歧见证：财产限额 1000，人身伤亡差额 500，港口工程 600，其余请求 0。
 读法甲按 500 : 600 给人身差额 454；读法乙先扣 600，余额 400 全归人身差额。 -/
